@@ -1,12 +1,9 @@
 package dev.ai.tourassistant.configuration;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.api.Advisor;
-import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.memory.ChatMemoryRepository;
-import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,8 +14,7 @@ public class ChatClientsConfiguration {
     public static final String CC_ITINERARY = "cc.itineraryState";
     public static final String CC_REVIEW = "cc.review";
 
-
-    private final String PROMPT_SYSTEM_DEFAULT_RESSEARCH = """
+    private final String PROMPT_SYSTEM_DEFAULT_RESEARCH = """
             You are a travel research agent.
                                                \s
                          Your only responsibility is to identify useful places,
@@ -53,64 +49,52 @@ public class ChatClientsConfiguration {
             """;
 
     @Bean
-    public ChatMemory chatMemory(ChatMemoryRepository repository) {
-        return  MessageWindowChatMemory.builder()
-                .chatMemoryRepository(repository)
-                .maxMessages(100)
-                .build();
-    }
-
-    @Bean
     public Advisor commonSimpleLoggerAdvisor() {
         return new SimpleLoggerAdvisor();
     }
 
     @Bean(CC_RESSEARCH)
-    ChatClient researchChatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
-        return buildChatCliemt(
-                builder,
-                PROMPT_SYSTEM_DEFAULT_RESSEARCH,
-                MessageChatMemoryAdvisor.builder(chatMemory).build(),
+    ChatClient researchChatClient(ChatModel model) {
+        return buildChatClient(
+                model,
+                PROMPT_SYSTEM_DEFAULT_RESEARCH,
                 commonSimpleLoggerAdvisor()
         );
     }
 
     @Bean(CC_BUDGET)
-    ChatClient budgetChatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
-        return buildChatCliemt(
-                builder,
+    ChatClient budgetChatClient(ChatModel model) {
+        return buildChatClient(
+                model,
                 PROMPT_SYSTEM_DEFAULT_BUDGET,
-                MessageChatMemoryAdvisor.builder(chatMemory).build(),
                 commonSimpleLoggerAdvisor()
         );
     }
 
     @Bean(CC_ITINERARY)
-    ChatClient itineraryChatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
-        return buildChatCliemt(
-                builder,
+    ChatClient itineraryChatClient(ChatModel model) {
+        return buildChatClient(
+                model,
                 PROMPT_SYSTEM_DEFAULT_ITINERARY,
-                MessageChatMemoryAdvisor.builder(chatMemory).build(),
                 commonSimpleLoggerAdvisor()
         );
     }
 
     @Bean(CC_REVIEW)
-    ChatClient reviewerChatClient(ChatClient.Builder builder, ChatMemory chatMemory) {
-        return buildChatCliemt(
-                builder,
+    ChatClient reviewerChatClient(ChatModel model) {
+        return buildChatClient(
+                model,
                 PROMPT_SYSTEM_DEFAULT_REVIEW,
-                MessageChatMemoryAdvisor.builder(chatMemory).build(),
                 commonSimpleLoggerAdvisor()
         );
     }
 
-    private  ChatClient buildChatCliemt(
-            ChatClient.Builder builder,
+    private  ChatClient buildChatClient(
+            ChatModel model,
             String defaultSystemPrompt,
             Advisor... advisors
     ) {
-        return builder
+        return ChatClient.builder(model)
                 .defaultSystem(defaultSystemPrompt)
                 .defaultAdvisors(advisors)
                 .build();

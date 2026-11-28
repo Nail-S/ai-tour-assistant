@@ -8,7 +8,7 @@ public record TripPlanningResponse(
         ReviewResult review,
         String status
 ) {
-    public TripPlanningResponse(TripStateNew tripState) {
+    public TripPlanningResponse(TripState tripState) {
         String reviewStatus = tripState.isValidReview() ? "COMPLETED" : "REVIEW_FAILED";
         this(
                 tripState.request(),

@@ -1,7 +1,7 @@
 package dev.ai.tourassistant.service.agent.impl;
 
 import dev.ai.tourassistant.dto.ReviewResult;
-import dev.ai.tourassistant.dto.TripStateNew;
+import dev.ai.tourassistant.dto.TripState;
 import dev.ai.tourassistant.service.agent.Agent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -15,7 +15,7 @@ import static dev.ai.tourassistant.configuration.ChatClientsConfiguration.CC_REV
 
 @Slf4j
 @MessageEndpoint
-public class ReviewAgent implements Agent<TripStateNew> {
+public class ReviewAgent implements Agent<TripState> {
     private final ChatClient chatClient;
 
     private final String PROMPT_USER = """
@@ -60,7 +60,7 @@ public class ReviewAgent implements Agent<TripStateNew> {
             outputChannel = CHS_PLANNING_STATE_TO_STATE_ROUTER
     )
     @Override
-    public TripStateNew enrich(TripStateNew state) {
+    public TripState enrich(TripState state) {
         log.info("Agent started: {}", name());
         long startTime = System.currentTimeMillis();
         var research = state.research() != null ?  state.research() : "not conducted";

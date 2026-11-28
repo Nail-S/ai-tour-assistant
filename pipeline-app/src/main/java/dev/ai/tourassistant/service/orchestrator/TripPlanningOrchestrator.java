@@ -3,7 +3,7 @@ package dev.ai.tourassistant.service.orchestrator;
 import dev.ai.tourassistant.dto.ReviewResult;
 import dev.ai.tourassistant.dto.TripPlanningResponse;
 import dev.ai.tourassistant.dto.TripRequest;
-import dev.ai.tourassistant.dto.TripStateNew;
+import dev.ai.tourassistant.dto.TripState;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.integration.annotation.MessageEndpoint;
 import org.springframework.integration.annotation.ServiceActivator;
@@ -21,20 +21,20 @@ public class TripPlanningOrchestrator {
             inputChannel = CHS_INPUT_TO_PLANNING_SCHED,
             outputChannel = CHS_PLANNING_STATE_TO_STATE_ROUTER
     )
-    public TripStateNew initPlanningTask(TripRequest request) {
+    public TripState initPlanningTask(TripRequest request) {
         log.info(
                 "Trip planning workflow started: destination={}, days={}",
                 request.destination(),
                 request.numberOfDays()
         );
-        return TripStateNew.start(request);
+        return TripState.start(request);
     }
 
     @ServiceActivator(
             inputChannel = CHS_STATE_ROUTER_TO_PLANNING_SCHED,
             outputChannel = CHS_PLANNING_SCHED_OUTPUT
     )
-    public TripPlanningResponse processResponse(TripStateNew tripState) {
+    public TripPlanningResponse processResponse(TripState tripState) {
         TripRequest request = tripState.request();
         long totalExecutionTime = MILLIS.between(LocalDateTime.now(), tripState.startTime());
 

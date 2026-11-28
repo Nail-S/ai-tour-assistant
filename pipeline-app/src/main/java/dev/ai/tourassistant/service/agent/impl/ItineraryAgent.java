@@ -1,7 +1,7 @@
 package dev.ai.tourassistant.service.agent.impl;
 
 import dev.ai.tourassistant.dto.ItineraryResult;
-import dev.ai.tourassistant.dto.TripStateNew;
+import dev.ai.tourassistant.dto.TripState;
 import dev.ai.tourassistant.service.agent.Agent;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -13,7 +13,7 @@ import static dev.ai.tourassistant.configuration.ChannelsConfiguration.CHS_STATE
 import static dev.ai.tourassistant.configuration.ChatClientsConfiguration.CC_ITINERARY;
 
 @MessageEndpoint
-public class ItineraryAgent implements Agent<TripStateNew> {
+public class ItineraryAgent implements Agent<TripState> {
 
     private final ChatClient chatClient;
 
@@ -47,7 +47,7 @@ public class ItineraryAgent implements Agent<TripStateNew> {
             inputChannel = CHS_STATE_ROUTER_TO_ITINERARY_AGENT,
             outputChannel = CHS_PLANNING_STATE_TO_STATE_ROUTER
     )
-    public TripStateNew enrich(TripStateNew input) {
+    public TripState enrich(TripState input) {
         int days = Math.max(input.request().numberOfDays(), 1);
         var research = input.research() != null ? input.research() : "not conducted";
         var budget = input.budget() != null ? input.budget() : "not estimated";

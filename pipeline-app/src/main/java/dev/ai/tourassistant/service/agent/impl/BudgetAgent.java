@@ -2,9 +2,10 @@ package dev.ai.tourassistant.service.agent.impl;
 
 import dev.ai.tourassistant.dto.BudgetResult;
 import dev.ai.tourassistant.dto.ResearchResult;
-import dev.ai.tourassistant.dto.TripStateNew;
+import dev.ai.tourassistant.dto.TripState;
 import dev.ai.tourassistant.service.agent.Agent;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.integration.annotation.MessageEndpoint;
 import org.springframework.integration.annotation.ServiceActivator;
@@ -14,7 +15,7 @@ import static dev.ai.tourassistant.configuration.ChannelsConfiguration.CHS_STATE
 import static dev.ai.tourassistant.configuration.ChatClientsConfiguration.CC_BUDGET;
 
 @MessageEndpoint
-public class BudgetAgent implements Agent<TripStateNew> {
+public class BudgetAgent implements Agent<TripState> {
     private final String PROMPT_USER = """
                     User request:
                     %s
@@ -44,7 +45,7 @@ public class BudgetAgent implements Agent<TripStateNew> {
             inputChannel = CHS_STATE_ROUTER_TO_BUDGET_AGENT,
             outputChannel = CHS_PLANNING_STATE_TO_STATE_ROUTER
     )
-    public TripStateNew enrich(TripStateNew state) {
+    public TripState enrich(TripState state) {
         ResearchResult researchResult = state.research();
         BudgetResult result = chatClient
                 .prompt()
@@ -52,8 +53,8 @@ public class BudgetAgent implements Agent<TripStateNew> {
                         state.request(),
                         researchResult != null ? researchResult : "",
                         state.request().budget()
-                ))
-                .call()
+                        )
+                ).call()
                 .entity(BudgetResult.class);
         return state.withBudget(result);
     }
