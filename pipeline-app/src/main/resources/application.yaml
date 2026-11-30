@@ -8,6 +8,11 @@ spring:
         options:
           model: gpt-5-mini
           temperature: 1.0
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
 telegram:
   token: ${TELEGRAM_BOT_TOKEN}
   bot-name: ${TELEGRAM_BOT_NAME}

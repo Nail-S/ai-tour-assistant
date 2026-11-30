@@ -8,11 +8,36 @@ The main goal is to explore multi-agent architectures and agent collaboration pa
 
 ### Guides
 
-### Maven Parent overrides
+### API Documentation
 
-Due to Maven's design, elements are inherited from the parent POM to the project POM.
-While most of the inheritance is fine, it also inherits unwanted elements like `<license>` and `<developers>` from the
-parent.
-To prevent this, the project POM contains empty overrides for these elements.
-If you manually switch to a different parent and actually want the inheritance, you need to remove those overrides.
+The HTTP API is exposed through Spring Integration inbound gateways
+(HttpRequestHandlingMessagingGateway), not @RestController classes.
+Springdoc cannot discover such endpoints automatically, so the OpenAPI
+model is built explicitly by OpenApiConfiguration, which extends
+AbstractOpenApiDocConfigurer.
 
+#### How it works
+
+- Each endpoint is described by a RequestMapping bean declared in
+  HttpEndpointsConfiguration (path, HTTP method, consumes, produces).
+- OpenApiConfiguration injects the required RequestMapping beans by
+  name via @Qualifier and passes them to
+  AbstractOpenApiDocConfigurer.documentGateway(...) together with the
+  request and response payload types.
+- documentGateway(...) registers the request/response schemas (including
+  nested referenced schemas) and attaches the resulting operations to the
+  OpenAPI model.
+- consumes and produces are taken from the RequestMapping; if they
+  are not set, both fall back to application/json.
+
+#### Configuration
+
+Both springdoc endpoints are disabled by default and controlled by a single
+environment variable, API_DOCS_ENABLED (see application.yaml):
+
+`yaml
+springdoc:
+api-docs:
+enabled: ${API_DOCS_ENABLED:false}
+swagger-ui:
+enabled: ${API_DOCS_ENABLED:false}
